@@ -18,13 +18,13 @@ web_port=$(sed -n 's/^web_port=//p' .env)
 address="http://127.0.0.1:${web_port}"
 previous=$(docker compose ps -q web)
 if [[ -n ${previous} ]]; then
-    previous=$(docker inspect --format '{{.Image}}' "${previous}")
+    docker tag logops-web:local logops-web:previous
 fi
 
 rollback() {
     echo 'Deployment failed. Rolling back web service.' >&2
     if [[ -n ${previous} ]]; then
-        docker tag "${previous}" logops-web:local
+        docker tag logops-web:previous logops-web:local
         docker compose up -d --no-build --wait --wait-timeout 30
     else
         docker compose down
