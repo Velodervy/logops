@@ -1,0 +1,26 @@
+services:
+  web:
+    build: .
+    image: logops-web:local
+    restart: unless-stopped
+    environment:
+      web_port: ${web_port:?Run ./init.sh}
+    ports:
+      - "127.0.0.1:${web_port}:${web_port}"
+    volumes:
+      - ./conf:/etc/logops:ro
+      - ./data/logs:/srv/logs:ro
+      - ./out:/srv/report:ro
+    networks: [reports]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${web_port}/health"]
+      interval: 3s
+      timeout: 2s
+      retries: 5
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  reports: {}
