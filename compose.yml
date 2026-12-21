@@ -1,6 +1,9 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        web_port: ${web_port:?Run ./init.sh}
     image: logops-web:local
     restart: unless-stopped
     environment:
@@ -8,7 +11,7 @@ services:
     ports:
       - "127.0.0.1:${web_port}:${web_port}"
     volumes:
-      - ./conf:/etc/logops:ro
+      - ./conf:/srv/conf:ro
       - ./data/logs:/srv/logs:ro
       - ./out:/srv/report:ro
     networks: [reports]
