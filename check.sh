@@ -25,9 +25,9 @@ printf 'Disk %s%%, memory %d.%02d%%\n' "${disk}" "$((memory / 100))" "$((memory 
 (( disk <= 80 )) || alert 'Disk usage above 80%'
 (( memory <= 9000 )) || alert 'Memory usage above 90%'
 
-if ! docker compose ps --status running --services | grep -qx web; then
+if ! docker compose ps --status running --services | grep -x web >/dev/null; then
     alert 'Web container is not running'
-elif ! ss -ltnH "sport = :${web_port}" | grep -q .; then
+elif ! ss -ltnH "sport = :${web_port}" | grep . >/dev/null; then
     alert "Port ${web_port} is not listening"
 elif ! curl -fsS --max-time 3 "http://127.0.0.1:${web_port}/health" >/dev/null; then
     alert 'HTTP health check failed'
