@@ -48,7 +48,9 @@ END {
     for (code in codes) print "status\t" code "\t" codes[code]
     for (error in errors) print "5xx\t" error "\t" errors[error]
     for (i = 0; i < 24; i++) printf "hour\t%02d:00\t%d\n", i, hours[i]
-}' < "${log_path}" | sort -t  -F '\t' -v top="${top}" '
+}' < "${log_path}" | sort -t $'\t' -k1,1 -k3,3nr -k2,2 | (
+cd "${stage_path}"
+awk -F '\t' -v top="${top}" '
 BEGIN {
     print "metric,key,count" > "summary.csv"
     print "# Access report\n\n| Metric | Key | Count |\n|---|---|---:|" > "report.md"
@@ -77,33 +79,5 @@ END {
 )
 
 mv "${stage_path}/report.md" "${stage_path}/summary.csv" "${out_path}/"
-rmdir "${stage_path}"
-echo "Reports saved to ${out_path}"
-\t' -k1,1 -k3,3nr -k2,2 | (
-cd "${stage_path}"
-awk -F '\t' -v top="${top}" '
-BEGIN {
-    print "metric,key,count" > "summary.csv"
-    print "# Access report\n\n| Metric | Key | Count |\n|---|---|---:|" > "report.md"
-}
-$1 == "url" && ++rank > top { next }
-{
-    key = $2
-    gsub(/"/, "\"\"", key)
-    printf "%s,\"%s\",%s\n", $1, key, $3 > "summary.csv"
-    gsub(/[|]/, "%7C", $2)
-    printf "| %s | %s | %s |\n", $1, $2, $3 > "report.md"
-    if ($1 == "5xx") errors++
-}
-END {
-    if (!errors) {
-        print "5xx,none,0" > "summary.csv"
-        print "| 5xx | none | 0 |" > "report.md"
-    }
-}' rows
-
-mv report.md summary.csv ..
-rm rows
-cd ..
 rmdir "${stage_path}"
 echo "Reports saved to ${out_path}"
