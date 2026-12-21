@@ -1,0 +1,5 @@
+.env
+data/
+out/
+*.log
+.DS_Store
