@@ -1,3 +1,4 @@
 PATH=/usr/local/bin:/usr/bin:/bin
 */5 * * * * cd /opt/logops && bash check.sh >> cron.log 2>&1
 5 0 * * * cd /opt/logops && bash analyze.sh --log data/logs/access.log --top 10 --out out >> cron.log 2>&1
+59 23 * * * cd /opt/logops && bash rotate.sh >> cron.log 2>&1

@@ -3,3 +3,4 @@ data/
 out/
 *.log
 .DS_Store
+.send2trash/
