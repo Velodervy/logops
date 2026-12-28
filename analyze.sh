@@ -95,8 +95,10 @@ END {
         print "| 5xx | none | 0 |" > "report.md"
     }
 }' >> index.html
+sed 's|<nav>.*</nav>|<span>Offline snapshot</span>|' index.html > offline.html
 )
 
-mv "${stage_path}/index.html" "${stage_path}/report.md" "${stage_path}/summary.csv" "${out_path}/"
+mv "${stage_path}/index.html" "${stage_path}/offline.html" "${stage_path}/report.md" "${stage_path}/summary.csv" "${out_path}/"
 rmdir "${stage_path}"
 echo "Reports saved to ${out_path}"
+echo "Offline dashboard: $(realpath "${out_path}/offline.html")"
