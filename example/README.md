@@ -1,6 +1,22 @@
 # LogOps 功能演示
 
-## 00　清理上次演示（首次演示跳过）
+## 00　演示前准备
+
+### 安装 Make（已安装可跳过）
+
+更新软件包索引
+
+```bash
+sudo apt update
+```
+
+安装 GNU Make
+
+```bash
+sudo apt install -y make
+```
+
+### 清理上次演示（首次演示跳过）
 
 在旧的 `logops` 目录中执行，删除项目容器、网络和数据库卷。
 
