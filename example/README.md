@@ -91,7 +91,7 @@ grep requests out/report.md out/summary.csv
 ## 03　构建镜像与部署看板
 
 多阶段构建 Web 镜像
-
+。执行顺序为 `bash init.sh` → `docker compose build web`
 ```bash
 make build
 ```
@@ -187,7 +187,7 @@ tail -1 alert.log
 ## 06　恢复服务与验证数据
 
 恢复 Web 服务
-
+。执行 `bash deploy.sh`
 ```bash
 make up
 ```
@@ -199,13 +199,13 @@ docker inspect "$(docker compose ps -q web)" | grep '"Source"'
 ```
 
 复用原始日志刷新报表
-
+。执行顺序为 `bash init.sh` → `bash generate.sh` → `bash analyze.sh --log data/logs/access.log --top 10 --out out`
 ```bash
 make report
 ```
 
 巡检并重新核验数据，确认四项 `PASS`
-
+。执行顺序为 `bash check.sh` → `bash verify.sh`
 ```bash
 make check
 ```
