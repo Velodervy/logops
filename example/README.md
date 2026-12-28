@@ -39,6 +39,7 @@ wc -l < data/logs/access.log                 # 统计原始日志行数，核对
 
 ```bash
 bash deploy.sh     # 自动尝试获取公网地址，复制 Public URL 后的网址
+bash verify.sh     # 比对 HTTP 报表和本地文件，核对三项统计
 docker compose ps  # 确认服务为 healthy
 ```
 
@@ -61,5 +62,6 @@ docker inspect "$(docker compose ps -aq web)" | grep '"Source"'  # 查看主机�
 
 ```bash
 bash deploy.sh                # 重新部署，恢复网页服务
+bash verify.sh     # 比对 HTTP 报表和本地文件，核对三项统计
 wc -l < data/logs/access.log  # 确认日志仍有 10 万行
 ```

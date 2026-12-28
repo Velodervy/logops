@@ -37,6 +37,8 @@ cut -d' ' -f1 data/logs/access.log | sort -u | wc -l
 grep -cE '" 5[0-9]{2} ' data/logs/access.log
 ```
 
+部署后运行 `bash verify.sh`，逐字节比对虚拟机内 HTTP 返回的 CSV 和本地报表，再从原始日志核对请求数、独立 IP 和 5xx 总数。任一检查失败时返回非零退出码。
+
 ## 云端打不开网页时
 
 每次分析都会额外生成 `out/offline.html`。在云端终端执行 `realpath out/offline.html` 查看完整路径。用实验平台的文件下载功能或 SFTP 下载这一个文件，双击即可在本机浏览器查看。数据更新后需重新下载。
