@@ -35,7 +35,19 @@ grep requests out/report.md out/summary.csv  # 查看两份报表的总请求数
 wc -l < data/logs/access.log                 # 统计原始日志行数，核对总数
 ```
 
-## 04　部署并检查服务
+## 04　部署并检查服务（两种方式选一种）
+
+### 云端部署，复制 Open in browser 后的网址
+
+```bash
+read -rp "输入公网 IP、IP:外部端口或完整网址：" public_address && bash deploy.sh --public "${public_address}"
+```
+
+```bash
+docker compose ps  # 确认服务为 healthy
+```
+
+### 本机部署
 
 ```bash
 bash deploy.sh     # 构建镜像，启动服务并生成报表
