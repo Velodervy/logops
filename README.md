@@ -16,7 +16,7 @@ bash deploy.sh
 
 云端可用 `bash deploy.sh --public 203.0.113.10` 生成浏览器地址，示例 IP 请换成老师分配的公网 IP。外部端口不同时填 `IP:外部端口`，有完整映射网址时直接传入该网址。也可将网址填入 `.env` 的 `public_url` 供重复部署使用。该参数仅用于显示地址，服务自检仍在虚拟机内完成。
 
-默认在所有 IPv4 网卡发布服务，旧配置未设置 `web_host` 时也会生效。看板没有登录验证，`web_password` 仅为课程预留。请限制访问来源，仅本机使用时设置 `web_host=127.0.0.1`。
+默认在所有 IPv4 网卡发布服务，旧配置未设置 `web_host` 时也会生效。看板没有登录验证，`web_password` 用于可选数据库初始化。请限制访问来源，仅本机使用时设置 `web_host=127.0.0.1`。
 
 ## 分析
 
@@ -47,7 +47,7 @@ grep -cE '" 5[0-9]{2} ' data/logs/access.log
 
 ## 运维
 
-宿主机负责分析和巡检。单个非 root 容器只读挂载输入和报告，重建时保留数据。独立的 `/health` 让服务在首份报告生成前即可接受检查。部署失败时恢复之前运行的镜像，首次失败则停止本次服务。
+宿主机负责分析和巡检。非 root Web 容器只读挂载输入和报告，重建时保留数据。独立的 `/health` 让服务在首份报告生成前即可接受检查。部署失败时恢复之前运行的镜像，首次失败则停止本次服务。
 
 ```sh
 bash deploy.sh
@@ -63,7 +63,28 @@ bash deploy.sh
 
 正常时检查 `healthy` 和 `nginx`。停服后巡检应返回 1 并记录时间。磁盘超过 80%、内存超过 90% 或端口及 HTTP 检查失败也会告警。
 
-将 `conf/crontab.example` 中的 `/opt/logops` 替换为实际绝对路径，用 `crontab -e` 追加到有 Docker 权限的用户任务中。每 5 分钟巡检，每天 00:05 重新分析，输出写入 `cron.log`。
+将 `conf/crontab.example` 中的 `/opt/logops` 替换为实际绝对路径，用 `crontab -e` 追加到有 Docker 权限的用户任务中。每 5 分钟巡检，每天 00:05 重新分析，每天 23:59 归档，输出写入 `cron.log`。
+
+## 选做功能与验收
+
+普通部署只启动 Web。使用 GNU Make 时，`make build` 构建，`make up` 一键部署，`make check` 巡检并核对数据，`make report` 更新报告。详见 [逐条演示命令](example/README.md#07选做功能)。
+
+- 多阶段构建从 Nginx 镜像提取程序和动态库，再复制到空白镜像中。静态看板与 CSV 共用同一次统计结果。
+- `bash rotate.sh` 将当日当前 Web 容器仍可读取的日志和四份报表保存到 `data/archive/YYYY-MM-DD/`。同日重跑更新快照，保留今天和前六天。过期及被替换的目录移入项目内的 `.send2trash/`，仍占磁盘空间。Docker 原始日志另按 10 MB × 3 限制。归档无法找回容器重建前或已被 Docker 轮转的日志。
+- `bash backup.sh` 需要已有的 `out/summary.csv` 和 `postgres:16-alpine` 镜像。脚本启动无外部网络的 PostgreSQL，按宿主机日期更新当天统计，历史表保存到命名卷。首次初始化使用 .env 的随机口令。离线使用前先缓存镜像。
+- 每次全量备份 logops 数据库到 `data/backups/` 下独立目录，恢复到临时库后比对全部历史记录。目录内保留 `logops.dump`、两份 CSV 和 `verify.log`。演练结束移除临时库。用 `docker compose --profile history down` 停止所有服务并保留数据卷。
+
+### Lima 验收记录
+
+2026-12-28，Ubuntu 22.04 ARM64，Docker 24，Compose 2.27.1。用 `docker image inspect` 的 Size 字段比较同一环境下的旧版和新版 Web 镜像。
+
+| 验收项 | 实测结果 |
+| --- | --- |
+| 镜像体积 | 182,893,818 → 26,102,281 字节，缩小约 85.7%，低于 100 MB |
+| 归档 | 构造前八天目录后运行两次，活动目录只保留 12 月 22 日至 28 日 |
+| 备份与恢复 | 连续演练两次，两次逐字节比对均通过，当天仍为 53 行 |
+| 看板与报表 | HTTP 首页可访问，CSV 与原始日志核对得到 100000 次请求、4096 个独立 IP、988 次 5xx |
+| Makefile | 四个目标均通过，停服触发告警，重新部署后检查通过 |
 
 ## 小组分工
 

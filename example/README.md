@@ -209,3 +209,63 @@ cat conf/crontab.example
 ```
 
 刷新刚才的在线看板，确认网页已恢复。
+
+## 07　选做功能
+
+服务恢复后再做本节。先看 Web 镜像大小，目标低于 100 MB。
+
+```bash
+docker image ls logops-web:local
+```
+
+归档当天的 Web 日志和四份报告。活动目录保留最近七天。
+
+```bash
+bash rotate.sh
+```
+
+查看当天的归档文件。
+
+```bash
+ls -lh "data/archive/$(date +%F)"
+```
+
+启动 PostgreSQL，导入统计、全量备份、恢复到临时库并比较。首次运行需要能拉取或已缓存 postgres:16-alpine。
+
+```bash
+bash backup.sh
+```
+
+查看恢复记录。两份 CSV 的校验值应一致，末行显示 PASS。
+
+```bash
+cat data/backups/*/verify.log
+```
+
+### 可选的 Make 命令
+
+安装 GNU Make 后也可以用下面四条命令。已经完成部署时可以直接运行最后一条。
+
+构建 Web 镜像。
+
+```bash
+make build
+```
+
+启动服务并生成报告。
+
+```bash
+make up
+```
+
+重新统计日志。
+
+```bash
+make report
+```
+
+巡检并校验 HTTP 报表。
+
+```bash
+make check
+```
