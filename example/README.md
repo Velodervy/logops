@@ -2,7 +2,7 @@
 
 ## 00　演示前准备
 
-### 安装 Make（已安装可跳过）
+### 安装 Make（仅第 06 节需要，已安装可跳过）
 
 更新软件包索引
 
@@ -92,10 +92,8 @@ grep requests out/report.md out/summary.csv
 
 多阶段构建 Web 镜像
 
-> 依次执行 `bash init.sh` → `docker compose build web`
-
 ```bash
-make build
+docker compose build web
 ```
 
 比较基础镜像和 Web 镜像的大小
@@ -186,7 +184,15 @@ echo $?
 tail -1 alert.log
 ```
 
-## 06　恢复服务与验证数据
+## 06　演示 Makefile、恢复服务与验证数据
+
+多阶段构建 Web 镜像
+
+> 依次执行 `bash init.sh` → `docker compose build web`
+
+```bash
+make build
+```
 
 恢复 Web 服务
 
