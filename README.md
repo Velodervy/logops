@@ -67,7 +67,7 @@ bash deploy.sh
 
 ## 选做功能与验收
 
-普通部署只启动 Web。使用 GNU Make 时，`make build` 构建，`make up` 一键部署，`make check` 巡检并核对数据，`make report` 更新报告。详见 [逐条演示命令](example/README.md#07选做功能)。
+普通部署只启动 Web。使用 GNU Make 时，`make build` 构建，`make up` 一键部署，`make check` 巡检并核对数据，`make report` 更新报告。详见 [逐条演示命令](example/README.md)。
 
 - 多阶段构建从 Nginx 镜像提取程序和动态库，再复制到空白镜像中。静态看板与 CSV 共用同一次统计结果。
 - `bash rotate.sh` 将当日当前 Web 容器仍可读取的日志和四份报表保存到 `data/archive/YYYY-MM-DD/`。同日重跑更新快照，保留今天和前六天。过期及被替换的目录移入项目内的 `.send2trash/`，仍占磁盘空间。Docker 原始日志另按 10 MB × 3 限制。归档无法找回容器重建前或已被 Docker 轮转的日志。

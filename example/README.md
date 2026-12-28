@@ -2,6 +2,8 @@
 
 在 Linux 终端逐条执行，全程使用同一个终端。每个代码框可单独复制。
 
+**演示前**确认已安装 GNU Make，Docker 已缓存 `nginx:latest` 和 `postgres:16-alpine`。没有 Make 时，按各步提示用 Bash 继续。
+
 ## 01　克隆仓库
 
 在没有 `logops` 子目录的位置下载项目。
@@ -38,6 +40,12 @@ ls -R | head -35
 
 ```bash
 head -8 README.md
+```
+
+查看四个 Make 目标各自调用的脚本。
+
+```bash
+cat Makefile
 ```
 
 ## 02　初始化并确认端口
@@ -110,7 +118,25 @@ head -5 out/report.md out/summary.csv
 grep requests out/report.md out/summary.csv
 ```
 
-## 04　一键部署、打开网页、验证数据
+## 04　构建镜像并一键部署
+
+查看两阶段构建。第一阶段提取程序和依赖库，第二阶段从空镜像开始。
+
+```bash
+grep -E '^(FROM|COPY --from)' Dockerfile
+```
+
+构建 Web 镜像。没有 Make 时用 `docker compose build web`。
+
+```bash
+make build
+```
+
+对比基础镜像和最终镜像，重点看 `logops-web:local` 是否小于 100 MB。
+
+```bash
+docker image ls --filter reference=nginx:latest --filter reference=logops-web:local
+```
 
 构建镜像、启动容器、等待健康、生成报表。看到 `Homepage verified on VM` 说明虚拟机内已成功访问首页。
 
@@ -124,7 +150,13 @@ bash deploy.sh
 docker compose ps
 ```
 
-### 打开看板
+确认容器内运行用户为 `nginx`。
+
+```bash
+docker compose exec -T web whoami
+```
+
+## 05　打开看板并核验数据
 
 - **课堂云端**用老师提供的映射链接。没有链接时可试 `Public URL (unverified)` 给出的网址。`Public URL unknown` 表示没有查到公网地址。
 - **本机 Lima** 默认打开 [http://localhost:8080/](http://localhost:8080/)。
@@ -138,7 +170,53 @@ docker compose ps
 bash verify.sh
 ```
 
-## 05　模拟故障并查看告警
+## 06　归档日志和报告
+
+归档今天的 Web 日志和四份报告。保留今天及前六天，过期目录移到 `.send2trash/`。
+
+```bash
+bash rotate.sh
+```
+
+查看当天目录。首次运行只有今天的归档。
+
+```bash
+ls -lh "data/archive/$(date +%F)"
+```
+
+展示定时任务模板。安装后每 5 分钟巡检，每天 00:05 更新报表，23:59 归档。
+
+```bash
+cat conf/crontab.example
+```
+
+## 07　备份数据库并验证恢复
+
+启动 PostgreSQL，导入统计，做全量备份并恢复到临时库。看到 `PASS` 表示数据逐字节一致。
+
+```bash
+bash backup.sh
+```
+
+查看 Web 和数据库两个服务，确认都是 `healthy`。
+
+```bash
+docker compose --profile history ps
+```
+
+查看每天入库的统计行数。这里统计的是报表记录，原始样例仍有 10 万行。
+
+```bash
+docker compose --profile history exec -T -u postgres db psql -d logops -c 'SELECT day, count(*) FROM history GROUP BY day ORDER BY day DESC LIMIT 7;'
+```
+
+展示最近一次恢复时间、两份 CSV 的相同校验值和 PASS 记录。
+
+```bash
+tail -4 "$(ls -1d data/backups/*/verify.log | sort | tail -1)"
+```
+
+## 08　模拟故障并查看告警
 
 先正常巡检，检查磁盘、内存、容器、端口和 HTTP 服务。
 
@@ -170,12 +248,12 @@ echo $?
 tail -1 alert.log
 ```
 
-## 06　恢复服务并验证数据保留
+## 09　恢复服务并验证数据保留
 
-重新部署，看到 `Keeping existing access.log` 表示原始日志还在。
+用 Make 调用 `bash deploy.sh` 恢复服务。看到 `Keeping existing access.log` 表示复用了原日志。没有 Make 时直接运行 `bash deploy.sh`。
 
 ```bash
-bash deploy.sh
+make up
 ```
 
 确认服务重新变为 `healthy`。
@@ -196,76 +274,16 @@ docker inspect "$(docker compose ps -q web)" | grep '"Source"'
 wc -l < data/logs/access.log
 ```
 
-再次验证报表，确认恢复后仍然全部 `PASS`。
-
-```bash
-bash verify.sh
-```
-
-展示定时任务模板。安装并配置项目路径后，每 5 分钟巡检一次，每天 00:05 更新报告。
-
-```bash
-cat conf/crontab.example
-```
-
-刷新刚才的在线看板，确认网页已恢复。
-
-## 07　选做功能
-
-服务恢复后再做本节。先看 Web 镜像大小，目标低于 100 MB。
-
-```bash
-docker image ls logops-web:local
-```
-
-归档当天的 Web 日志和四份报告。活动目录保留最近七天。
-
-```bash
-bash rotate.sh
-```
-
-查看当天的归档文件。
-
-```bash
-ls -lh "data/archive/$(date +%F)"
-```
-
-启动 PostgreSQL，导入统计、全量备份、恢复到临时库并比较。首次运行需要能拉取或已缓存 postgres:16-alpine。
-
-```bash
-bash backup.sh
-```
-
-查看恢复记录。两份 CSV 的校验值应一致，末行显示 PASS。
-
-```bash
-cat data/backups/*/verify.log
-```
-
-### 可选的 Make 命令
-
-安装 GNU Make 后也可以用下面四条命令。已经完成部署时可以直接运行最后一条。
-
-构建 Web 镜像。
-
-```bash
-make build
-```
-
-启动服务并生成报告。
-
-```bash
-make up
-```
-
-重新统计日志。
+单独刷新报告，复用原有日志。没有 Make 时重复第 03 节的分析命令。
 
 ```bash
 make report
 ```
 
-巡检并校验 HTTP 报表。
+一次执行巡检和报表校验，确认四项 `PASS`。没有 Make 时依次执行 `bash check.sh` 和 `bash verify.sh`。
 
 ```bash
 make check
 ```
+
+刷新在线页面，确认看板恢复，访问总数和停服前一致。
