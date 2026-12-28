@@ -36,6 +36,7 @@ docker compose build web
 trap rollback ERR
 docker compose up -d --no-build --wait --wait-timeout 30
 bash analyze.sh --log data/logs/access.log --top 10 --out out
-curl -fsS --max-time 5 "${address}/" >/dev/null
+curl --noproxy '*' -fsS --max-time 5 "${address}/" >/dev/null
 trap - ERR
-echo "LogOps: ${address}/"
+echo "Local on this machine: ${address}/"
+echo "Cloud: open the platform URL mapped to VM port ${web_port}."

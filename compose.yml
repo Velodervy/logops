@@ -3,20 +3,20 @@ services:
     build:
       context: .
       args:
-        web_port: ${web_port:?Run bash init.sh}
+        web_port: ${container_port:-${web_port:?Run bash init.sh}}
     image: logops-web:local
     restart: unless-stopped
     environment:
-      web_port: ${web_port:?Run bash init.sh}
+      web_port: ${container_port:-${web_port:?Run bash init.sh}}
     ports:
-      - "127.0.0.1:${web_port}:${web_port}"
+      - "${web_host:-0.0.0.0}:${web_port:?Run bash init.sh}:${container_port:-${web_port}}"
     volumes:
       - ./conf:/srv/conf:ro
       - ./data/logs:/srv/logs:ro
       - ./out:/srv/report:ro
     networks: [reports]
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${web_port}/health"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${container_port:-${web_port}}/health"]
       interval: 3s
       timeout: 2s
       retries: 5

@@ -10,7 +10,9 @@ bash deploy.sh
 
 使用 Linux、Bash、Docker 和支持 `up --wait --wait-timeout` 的 Compose。离线演示前缓存 `nginx:latest` 和仓库。课程目标环境为 Ubuntu 22.04、Docker 24、Compose v2。
 
-首次运行生成 `.env`，默认访问 [本地看板](http://127.0.0.1:8080)。修改 `web_port` 后重新部署。随机生成的 `web_password` 为课程要求的预留值，静态站点没有登录功能，仅绑定本机。
+首次运行生成 `.env`。本机打开 [本地看板](http://127.0.0.1:8080/)，云端使用平台给出的映射网址。把 `web_port` 设为平台映射的**虚拟机目标端口**，例如 80，容器内的 `container_port` 保持 8080。修改后执行 `bash deploy.sh`。
+
+默认在所有 IPv4 网卡发布服务，旧配置未设置 `web_host` 时也会生效。看板没有登录验证，`web_password` 仅为课程预留。请限制访问来源，仅本机使用时设置 `web_host=127.0.0.1`。
 
 ## 分析
 

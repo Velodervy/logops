@@ -29,7 +29,7 @@ if ! docker compose ps --status running --services | grep -x web >/dev/null; the
     alert 'Web container is not running'
 elif ! ss -ltnH "sport = :${web_port}" | grep . >/dev/null; then
     alert "Port ${web_port} is not listening"
-elif ! curl -fsS --max-time 3 "http://127.0.0.1:${web_port}/health" >/dev/null; then
+elif ! curl --noproxy '*' -fsS --max-time 3 "http://127.0.0.1:${web_port}/health" >/dev/null; then
     alert 'HTTP health check failed'
 fi
 exit "${result}"
