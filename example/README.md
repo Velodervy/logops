@@ -287,3 +287,53 @@ make check
 ```
 
 刷新在线页面，确认看板恢复，访问总数和停服前一致。
+
+## 10　演示结束后清理（可选）
+
+要保留网页运行就停在第 09 步。需要清理时，在当前项目目录执行下列命令。**两种清理方式只选一种。**
+
+**保留数据库历史**，停止并删除本项目的 Web 容器、数据库容器和项目网络。
+
+```bash
+docker compose --profile history down
+```
+
+**从零重演**，改用下面这条。加上 `-v` 会同时删除数据库卷，卷内历史数据会丢失。项目目录中的日志、报告和备份仍然保留。
+
+```bash
+docker compose --profile history down -v
+```
+
+确认本项目没有剩余容器。只想清理，到这里结束。
+
+```bash
+docker compose --profile history ps -a
+```
+
+### 从头重新演示
+
+如果手动安装过本项目的 cron 任务，先停用对应条目，避免它们在新目录中自动运行。以下命令假设项目目录名为 `logops`。
+
+回到项目的上一级目录。
+
+```bash
+cd ..
+```
+
+保留旧项目和数据，腾出原目录名。
+
+```bash
+mv -n logops "logops-backup-$(date +%Y%m%d-%H%M%S)"
+```
+
+重新下载项目。
+
+```bash
+git clone https://github.com/Velodervy/logops.git
+```
+
+进入新目录，回到第 01 节，从“展示最近的提交记录”继续。
+
+```bash
+cd logops
+```
