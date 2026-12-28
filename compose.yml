@@ -25,5 +25,27 @@ services:
         max-size: 10m
         max-file: "3"
 
+  db:
+    profiles: [history]
+    image: postgres:16-alpine
+    network_mode: none
+    environment:
+      POSTGRES_DB: logops
+      POSTGRES_PASSWORD: ${web_password:?Run bash init.sh}
+    volumes:
+      - history:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d logops"]
+      interval: 2s
+      timeout: 2s
+      retries: 25
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  history: {}
+
 networks:
   reports: {}
