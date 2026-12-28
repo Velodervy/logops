@@ -3,11 +3,11 @@ services:
     build:
       context: .
       args:
-        web_port: ${web_port:?Run ./init.sh}
+        web_port: ${web_port:?Run bash init.sh}
     image: logops-web:local
     restart: unless-stopped
     environment:
-      web_port: ${web_port:?Run ./init.sh}
+      web_port: ${web_port:?Run bash init.sh}
     ports:
       - "127.0.0.1:${web_port}:${web_port}"
     volumes:

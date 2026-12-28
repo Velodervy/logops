@@ -5,7 +5,7 @@ Bash 分析课程网站访问日志，Nginx 提供静态看板、Markdown 报告
 ```sh
 git clone https://github.com/Velodervy/logops.git
 cd logops
-./deploy.sh
+bash deploy.sh
 ```
 
 使用 Linux、Bash、Docker 和支持 `up --wait --wait-timeout` 的 Compose。离线演示前缓存 `nginx:latest` 和仓库。课程目标环境为 Ubuntu 22.04、Docker 24、Compose v2。
@@ -17,10 +17,10 @@ cd logops
 `generate.sh` 仅在 `data/logs/access.log` 不存在时生成 10 万条样例。实际输入使用标准 Nginx 访问日志，第 1、4、7、9 列分别是 IP、时间、请求路径和状态码。
 
 ```sh
-./init.sh
-./init.sh
-./generate.sh
-./analyze.sh --log data/logs/access.log --top 10 --out out
+bash init.sh
+bash init.sh
+bash generate.sh
+bash analyze.sh --log data/logs/access.log --top 10 --out out
 ```
 
 第二次初始化应显示“已存在，跳过”。检查 `out/report.md` 与 `out/summary.csv`。统计覆盖整个文件，按日志本地小时汇总，URL 保留查询参数，5xx 按状态码和 URL 分组。可独立核对请求数、独立 IP 和 5xx 总数。
@@ -42,15 +42,15 @@ grep -cE '" 5[0-9]{2} ' data/logs/access.log
 宿主机负责分析和巡检。单个非 root 容器只读挂载输入和报告，重建时保留数据。独立的 `/health` 让服务在首份报告生成前即可接受检查。部署失败时恢复之前运行的镜像，首次失败则停止本次服务。
 
 ```sh
-./deploy.sh
+bash deploy.sh
 docker compose ps
 docker compose exec web whoami
 docker inspect --format '{{json .Mounts}}' "$(docker compose ps -q web)"
 docker compose stop web
-./check.sh
+bash check.sh
 echo $?
 tail -1 alert.log
-./deploy.sh
+bash deploy.sh
 ```
 
 正常时检查 `healthy` 和 `nginx`。停服后巡检应返回 1 并记录时间。磁盘超过 80%、内存超过 90% 或端口及 HTTP 检查失败也会告警。

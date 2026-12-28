@@ -16,15 +16,15 @@ head -8 README.md                # 查看三条启动命令
 ## 02　连续初始化两次
 
 ```bash
-./init.sh  # 检查依赖，创建目录和配置
-./init.sh  # 确认已有配置不会被覆盖
+bash init.sh  # 检查依赖，创建目录和配置
+bash init.sh  # 确认已有配置不会被覆盖
 ```
 
 ## 03　生成样例并分析日志
 
 ```bash
-./generate.sh                                               # 生成 10 万条模拟日志
-./analyze.sh --log data/logs/access.log --top 10 --out out  # 统计访问量，列出前 10 个热门网址
+bash generate.sh                                               # 生成 10 万条模拟日志
+bash analyze.sh --log data/logs/access.log --top 10 --out out  # 统计访问量，列出前 10 个热门网址
 ```
 
 ### 查看报表，核对请求数
@@ -38,7 +38,7 @@ wc -l < data/logs/access.log                 # 统计原始日志行数，核对
 ## 04　部署并检查服务
 
 ```bash
-./deploy.sh        # 构建镜像，启动服务并生成报表
+bash deploy.sh     # 构建镜像，启动服务并生成报表
 docker compose ps  # 查看容器是否为 healthy
 ```
 
@@ -46,7 +46,7 @@ docker compose ps  # 查看容器是否为 healthy
 
 ```bash
 docker compose stop web  # 停止网页服务，模拟故障
-./check.sh               # 运行巡检，触发告警
+bash check.sh            # 运行巡检，触发告警
 echo $?                  # 查看巡检退出码，预期为 1
 tail -1 alert.log        # 查看最新一条告警
 ```
@@ -60,6 +60,6 @@ docker inspect "$(docker compose ps -aq web)" | grep '"Source"'  # 查看主机�
 ### 恢复服务，核对日志行数
 
 ```bash
-./deploy.sh                   # 重新部署，恢复网页服务
+bash deploy.sh                # 重新部署，恢复网页服务
 wc -l < data/logs/access.log  # 确认日志仍有 10 万行
 ```

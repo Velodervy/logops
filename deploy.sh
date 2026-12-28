@@ -11,8 +11,8 @@ if (( $# )); then
     exit 2
 fi
 
-./init.sh
-./generate.sh
+bash init.sh
+bash generate.sh
 docker compose config --quiet
 web_port=$(sed -n 's/^web_port=//p' .env)
 address="http://127.0.0.1:${web_port}"
@@ -35,7 +35,7 @@ rollback() {
 docker compose build web
 trap rollback ERR
 docker compose up -d --no-build --wait --wait-timeout 30
-./analyze.sh --log data/logs/access.log --top 10 --out out
+bash analyze.sh --log data/logs/access.log --top 10 --out out
 curl -fsS --max-time 5 "${address}/" >/dev/null
 trap - ERR
 echo "LogOps: ${address}/"
